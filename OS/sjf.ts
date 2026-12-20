@@ -52,9 +52,9 @@ process.sort((a: NodeTS, b: NodeTS) => a.arrival - b.arrival)
 let currentTime: number = 0
 let shift: number = 0 // Detemines the index of executing process
 
-process.forEach((data: NodeTS, index: number) => {
+for (let index = 0; index < process.length; index++) {
 
-    execute = data
+    execute = process[index]
     shift = index
 
     // Finding next shortest pocess under current 'currentTime'
@@ -93,16 +93,12 @@ process.forEach((data: NodeTS, index: number) => {
     if (process[index]?.io && process[index]?.ioStatus === "s") {
 
         process[index].io = false
-        if (process[index].ioReturnTime > currentTime) {
-
-            // If the returning time is larger than current time, then the processor is idle state
-            process[index].waiting += (process[index].ioReturnTime - currentTime)
-            currentTime = process[index].ioReturnTime
-
-        }
+        // If the returning time is larger than current time, then the processor is idle state
+        if (process[index].ioReturnTime > currentTime) currentTime = process[index].ioReturnTime
         else process[index].waiting += (currentTime - process[index].ioReturnTime)
         currentTime += process[index].ioBurst
-        process[index].turnAround = process[index].waiting + process[index].ioBurst + process[index].ioTime + process[index].burst
+        process[index].turnAround = process[index].waiting + process[index].ioBurst + 
+                                    process[index].ioTime + process[index].burst
 
     } else {
 
@@ -119,10 +115,10 @@ process.forEach((data: NodeTS, index: number) => {
         process[index].ioReturnTime = currentTime + process[index].ioTime
         const removed = process.splice(index, 1)[0] // Remove the current item
         process.push(removed)  // Push it to back
+        index--; // Decrement index to stay at the same position for next iteration
 
     }
 
-
-})
+}
 
 console.log(process)
